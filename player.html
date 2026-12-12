@@ -48,19 +48,30 @@
             left: 5px;
             padding: 2px 6px;
         }
+        #recBox {
+            bottom: 5px;
+            left: 5px;
+            padding: 2px 6px;
+        }
         #settingBox {
             bottom: 5px;
             right: 5px;
             padding: 2px 2px;
         }
-        #mute, #comment, #hamburg ,#screenshot, #chatWindow, #pojition {
+        #mute, #comment, #hamburg ,#screenshot, #chatWindow, #pojition, #transpose {
             cursor: pointer;
             border: none;
             background: transparent;
             color: white;
             font-size: 18px;
         }
-
+        #recording {
+            cursor: pointer;
+            border: none;
+            background: transparent;
+            color: white;
+            font-size: 14px;
+        }
         #ticker {
             width: 90%;
             bottom: 5px;
@@ -88,6 +99,14 @@
                 transform: translateX(-100%);
             }
         }
+        .flicker {
+            animation: none;
+        }
+
+        @keyframes flicker {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0; }
+        }
     </style>
 </head>
 <body>
@@ -96,13 +115,17 @@
     <div id="volumeBox" class="commonBox" style="display: none;">
         <button id="comment" title="コメントビューアの表示/非表示">💬</button>
         <button id="pojition" title="コメントビューアの表示位置を変える">⬇</button>
-        <button id="chatWindow" title="公式チャットビューアを別窓で開く">🗗</button>
         <button id="screenshot" title="スクリーンショットを獲る">📷</button>
         <button id="mute" title="音量をミュートにする">🔊</button>
-        <input type="range" id="volume" min="0" max="1" step="0.01" value="0.8">
+        <input type="range" id="volume" min="0" max="1" step="0.01" value="0.3">
     </div>
     <div id="ticker" class="commonBox">
         <div id="ticker-text"></div>
+    </div>
+    <div id="recBox" class="commonBox" style="display: none;">
+        <button id="transpose" title="縦横画面切り替え">▭</button>
+        <button id="chatWindow" title="公式チャットビューアを別窓で開く">🗗</button>
+        <button id="recording" title="録画をする/停止する">🔘停止中</button>
     </div>
 
     <div id="settingBox" class="commonBox">

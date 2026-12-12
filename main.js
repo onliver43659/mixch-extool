@@ -10,6 +10,8 @@ const real_viewers = {};
 
 
 // -----------------ファンクション----------------------
+
+// ボタン共通
 function cBotton(txt="ボタン",tpj=20,rpj=20,siz=14,bpj="fixed",scl="black",bld="normal"){
     const btn = document.createElement("button");
     btn.textContent = txt;
@@ -24,6 +26,7 @@ function cBotton(txt="ボタン",tpj=20,rpj=20,siz=14,bpj="fixed",scl="black",bl
     return btn;
 }
 
+// DIVボックス共通
 function infoBox(tit,box,tpj="10px",lpj="10px"){
     let isDragging = false;
     let offsetX = 0;
@@ -91,6 +94,7 @@ function infoBox(tit,box,tpj="10px",lpj="10px"){
     });
 }
 
+// 配信一覧作成
 async function liveInfo(){
 
     let timestamp = Date.now();
@@ -124,7 +128,7 @@ async function liveInfo(){
     const btn3 = cBotton("配信を見る",5,320,16,"absolute","white");
 
     btn3.onclick = async () => {
-        await plyaStart();
+        await playStart();
     }
 
     // 自動更新
@@ -147,6 +151,7 @@ async function liveInfo(){
 
 }
 
+// 各配信アカウント作成
 async function liveGet(eveblock){
     let result_ = [];
     let btn = {};
@@ -206,7 +211,7 @@ async function liveGet(eveblock){
             btn[i[0]].appendChild(img);
 
             btn[i[0]].onclick = async () => {
-                await plyaStart(i[0]);
+                await playStart(i[0]);
             }
 
             
@@ -224,7 +229,8 @@ async function liveGet(eveblock){
     }
 }
 
-async function plyaStart(userid=null) {
+// プレイヤー起動準備(サムネボタンの作成)
+async function playStart(userid=null) {
     if (!userid && location.href.includes("mixch.tv/u/")) {
         const match = location.href.match(/mixch\.tv\/u\/(\d+)/);
 
@@ -248,6 +254,7 @@ async function plyaStart(userid=null) {
     }    
 }
 
+// プレイヤー起動(サムネを押されたとき)
 function openPlayer(url,tit="HLS Player",usr=0) {
     const playerUrl = chrome.runtime.getURL("player.html") +
         "?url=" + encodeURIComponent(url);
@@ -268,6 +275,7 @@ function openPlayer(url,tit="HLS Player",usr=0) {
 
 }
 
+// コメント欄のタイムスタンプ
 function timestamp(ep){
     const date = new Date(ep * 1000);
     const time =
@@ -276,6 +284,7 @@ function timestamp(ep){
     return `(${time})`;
 }
 
+// wss接続
 function wssStart(usr){
     const wurl = `wss://chat.mixch.tv/torte/room/${usr}`;
 
@@ -332,8 +341,9 @@ function wssStart(usr){
     };
 }
 
+// WSS関連指示受信
 chrome.runtime.onMessage.addListener((message) => {
-
+    // プレイヤーウインドウが閉じられたとき切断
     if (message.action === "closeWSS") {
         const userid = message.userid;
         console.log("切断前：",userid, message.userid);
@@ -345,8 +355,8 @@ chrome.runtime.onMessage.addListener((message) => {
             console.log(userid, "WSS切断");
         }
     }
-
-     if (message.action === "checkWSS") {
+    // プレイヤーウインドウが起動しているのにメッセージが飛んでこないとき再接続
+    if (message.action === "checkWSS") {
         const userid = message.userid;
         if (ws[userid]){
             console.log(userid,ws[userid].readyState);
@@ -362,6 +372,7 @@ chrome.runtime.onMessage.addListener((message) => {
         
      }
 
+     // プレイヤーウインドウが閉じられているのにメッセージが飛んでくるときは再切断
      if (message.action === "killWSS") {
         const userid = message.userid;
         if (ws[userid]) {
@@ -374,7 +385,7 @@ chrome.runtime.onMessage.addListener((message) => {
 
 });
 
-// -------------ここまで---------------
+// -------------ファンクション ここまで---------------
 const style = document.createElement("style");
 
 style.textContent = `
@@ -403,7 +414,7 @@ btn[0].onclick = () => {
 btn[1] = cBotton("配信を観る",50,320,18);
 
 btn[1].onclick = async () => {
-    await plyaStart();
+    await playStart();
 }
 
 for (const b of btn) {

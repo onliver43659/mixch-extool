@@ -1,10 +1,11 @@
-importScripts("config.js");
-const playerWindows = {};
-let playerReady = {};
+importScripts("config.js"); // コンフィグのインポート
+const playerWindows = {}; // ウインドウ起動管理
+let playerReady = {}; // ウインドウ準備フラグ管理
 
+// メッセージ受信
 chrome.runtime.onMessage.addListener((message, sender) => {
-
     if (message.action === "openPlayer") {
+        // プレイヤーURL生成
         const playerUrl = new URL(message.url);
         playerUrl.searchParams.set("title", message.title);
         playerUrl.searchParams.set("userid", message.userid);
@@ -17,6 +18,7 @@ chrome.runtime.onMessage.addListener((message, sender) => {
             return;
         }
 
+        // 別ウインドウ生成
         chrome.windows.create({
             url: playerUrl.href,
             type: "popup",
@@ -48,7 +50,6 @@ chrome.runtime.onMessage.addListener((message, sender) => {
 
     // コメント中継
     if (message.action === "newComment" && playerReady[message.roomId]) {
-        // console.log(message.action+"::"+message.name+":"+message.comment);
         chrome.runtime.sendMessage({
             action: "showComment",
             roomId: message.roomId,
@@ -64,13 +65,12 @@ chrome.runtime.onMessage.addListener((message, sender) => {
 
     // テロップ処理中継
     if (message.action === "newTelop" && playerReady[message.roomId]) {
-        // console.log("background.js",message.telop);
         chrome.runtime.sendMessage({
             action: "showTelop",
             roomId: message.roomId,
             telop: message.telop
         }).catch(() => {
-            // 受信先が存在しない場合は何もしない
+            // 受信先が存在しない場合の処理
             if (sender.tab.id){
                 killWss(sender.tab.id,message.roomId);
             }
@@ -78,12 +78,13 @@ chrome.runtime.onMessage.addListener((message, sender) => {
     }
 });
 
+// ウインドウが閉じられているのにメッセージが飛んでくるときはWSSを再切断する
 function killWss(tabid,usrid){
     chrome.tabs.sendMessage(tabid, {
         action: "killWSS",
         userid: usrid
     }).catch(() => {
-            // 受信先が存在しない場合は何もしない
+         // 受信先が存在しない場合の処理
     });
 }
 
@@ -93,6 +94,8 @@ chrome.windows.onRemoved.addListener((windowId) => {
     
     const player = playerWindows[windowId];
     if (!player) return;
+
+    // ウインドウ準備完了フラグリセット
     playerReady[player.userid] = false;
 
     // 対応するユーザーIDのWSSを切断するよう通知
@@ -107,8 +110,8 @@ chrome.windows.onRemoved.addListener((windowId) => {
     delete playerWindows[windowId];
 });
 
+// ウインドウが存在するのにメッセージが飛んでこないときはWSSを再接続する指示を出す
 setInterval(() => {
-
     for (const ply of Object.values(playerWindows)) {
         chrome.tabs.sendMessage(ply.tabId, {
             action: "checkWSS",
@@ -117,5 +120,4 @@ setInterval(() => {
             // 受信先が存在しない場合は何もしない
         });
     }
-
 }, 30000);
