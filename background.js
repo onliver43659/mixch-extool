@@ -48,6 +48,14 @@ chrome.runtime.onMessage.addListener((message, sender) => {
         });
     }
 
+    // player.jsからの指示で公式プロフィールを開く
+    if (message.action === "profileOpen") {
+        chrome.windows.create({
+            url: `${message.url}#0`,
+            type: "normal",
+        });
+    }
+
     // コメント中継
     if (message.action === "newComment" && playerReady[message.roomId]) {
         chrome.runtime.sendMessage({

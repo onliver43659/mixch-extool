@@ -143,10 +143,11 @@ async function liveInfo(){
 
     infoBox(wintitle,box);
     let grd = await liveGet(eveblock);
-    box.appendChild(btn1);
-    box.appendChild(btn2);
-    box.appendChild(btn3);
-    box.appendChild(grd);
+    box.append(btn1, btn2, btn3, grd);
+    // box.appendChild(btn1);
+    // box.appendChild(btn2);
+    // box.appendChild(btn3);
+    // box.appendChild(grd);
     btn3.style.display = location.href.includes("mixch.tv/u/") ? "inline-block" : "none"; // 個人プロフィールなら表示させる処理
 
 }
@@ -155,6 +156,7 @@ async function liveInfo(){
 async function liveGet(eveblock){
     let result_ = [];
     let btn = {};
+    let btn1 = {};
     let url;
     let response;
     let data;
@@ -213,7 +215,6 @@ async function liveGet(eveblock){
             btn[i[0]].onclick = async () => {
                 await playStart(i[0]);
             }
-
             
             for (const el of [btn[i[0]],a,spn,spn3,spn2]){
                 dv.appendChild(el);
@@ -253,6 +254,7 @@ async function playStart(userid=null) {
 
     }    
 }
+
 
 // プレイヤー起動(サムネを押されたとき)
 function openPlayer(url,tit="HLS Player",usr=0) {
@@ -328,7 +330,11 @@ function wssStart(usr){
                 .map(v => String(v).padStart(2, "0"))
                 .join(":");
 
-            const telop_str = `${data.title ?? ""} ⚡${data.display_point ?? ""} イベント:${data.event_rank ?? "-"}位 ${data.event_point ?? "-"}pt ファン:${data.fans ?? "？"}人 コメント数:${data.message ?? "？"} 視聴者:${real_viewers[usr] ?? "？"}人(同接ﾕｰｻﾞｰ)-累計${data.viewer ?? "？"}人 経過時間:${elapsed}`;
+            const telop_str = `${data.title ?? ""} ⚡${data.display_point ?? ""} 
+                イベント:${data.event_rank ?? "-"}位 ${data.event_point ?? "-"}pt 
+                ファン:${data.fans ?? "？"}人 コメント数:${data.message ?? "？"} 
+                視聴者:${real_viewers[usr] ?? "？"}人(同接ﾕｰｻﾞｰ)-累計${data.viewer ?? "？"}人 
+                経過時間:${elapsed}`;
             if (telop_log.usr != telop_str) {
                 chrome.runtime.sendMessage({
                     action: "newTelop",
@@ -385,6 +391,17 @@ chrome.runtime.onMessage.addListener((message) => {
 
 });
 
+// ボタンの表示非表示
+function is_bottonHidden (btn) {
+    const is_chat = location.href.includes("/live/chat");
+    const is_noscript = location.hash === "#0";
+    const is_profile = location.href.includes("mixch.tv/u/");
+
+    btn[0].style.display = !is_chat && !is_noscript ? "" : "none";
+    btn[1].style.display = is_profile && !is_chat && !is_noscript
+        ? "inline-block"
+        : "none";
+}
 // -------------ファンクション ここまで---------------
 const style = document.createElement("style");
 
@@ -420,6 +437,4 @@ btn[1].onclick = async () => {
 for (const b of btn) {
     document.body.appendChild(b);
 }
-
-btn[0].style.display = location.href.includes("/live/chat") ? "none" : ""; // チャットにボタンを表示させない処理
-btn[1].style.display = location.href.includes("mixch.tv/u/") ? "inline-block" : "none"; // 個人プロフィールなら表示させる処理
+is_bottonHidden(btn,["","inline-block"]); // ボタンの表示非表示

@@ -5,36 +5,29 @@
     <title>HLS Player</title>
     <style>
         video {
-            width: 100vh;
-            height: 100vw;
+            width: 100vh; /* 縦幅を横幅にする */
+            height: 100vw; /* 横幅を縦幅にする */
             object-fit: contain;
-            transform: rotate(90deg);
+            transform: rotate(90deg); /* 右に90°回転させる */
             position: absolute;
-            top: 50%;
-            left: 50%;
-            translate: -50% -50%;
+            top: 50%; /* 縦中央に配置する */
+            left: 50%; /* 横中央に配置する */
+            translate: -50% -50%; /* 配置位置から全体の半分だけずらす */
         }
-        /* スクロールバー全体 */
-        ::-webkit-scrollbar {
+        ::-webkit-scrollbar {  /* バーの幅 */
             width: 8px;
         }
-
-        /* バーの背景 */
-        ::-webkit-scrollbar-track {
+        ::-webkit-scrollbar-track { /* バーの背景 */
             background: #22222266;
         }
-
-        /* つまみ部分 */
-        ::-webkit-scrollbar-thumb {
+        ::-webkit-scrollbar-thumb { /* つまみ部分 */
             background: #66666666;
             border-radius: 10px;
         }
-
-        /* マウスを乗せたとき */
-        ::-webkit-scrollbar-thumb:hover {
+        ::-webkit-scrollbar-thumb:hover { /* マウスを乗せたとき */
             background: #999999aa;
         }
-        .commonBox {
+        .commonBox { /* ボックスの共通クラス */
             position: absolute;
             z-index: 100;
             display: flex;
@@ -43,36 +36,36 @@
             background: #2224;
             border-radius: 8px;
         }
-        #volumeBox {
+        #volumeBox { /* ボリュームメニュー */
             bottom: 5px;
             left: 5px;
             padding: 2px 6px;
         }
-        #recBox {
+        #recBox { /* 録画メニュー */
             bottom: 5px;
             left: 5px;
             padding: 2px 6px;
         }
-        #settingBox {
+        #settingBox { /* ハンバーグボタン */
             bottom: 5px;
             right: 5px;
             padding: 2px 2px;
         }
-        #mute, #comment, #hamburg ,#screenshot, #chatWindow, #pojition, #transpose {
+         /* ミュート、コメント、ハンバーガー、スクショ、別窓コメント、コメント位置、縦横切り替え、録画、のボタン */
+        #mute, #comment, #hamburg ,#screenshot, #chatWindow, #pojition, #transpose, #recording, #rectime, #profile, #reconnect {
             cursor: pointer;
             border: none;
             background: transparent;
             color: white;
             font-size: 18px;
         }
-        #recording {
-            cursor: pointer;
-            border: none;
-            background: transparent;
-            color: white;
+        #hamburg { /* ハンバーガーボタン追加 */
+            animation: none;
+        }
+        #recording, #rectime { /* 録画ボタン追加 */
             font-size: 14px;
         }
-        #ticker {
+        #ticker { /* ティッカーボックス */
             width: 90%;
             bottom: 5px;
             left: 5px;
@@ -85,13 +78,13 @@
             padding: 3px 0;
         }
 
-        #ticker-text {
+        #ticker-text { /* ティッカーテキスト部 */
             display: inline-block;
             padding-left: 100%;
             animation: ticker-scroll 15s linear infinite;
         }
 
-        @keyframes ticker-scroll {
+        @keyframes ticker-scroll { /* ティッカー動作スタイル(右から左へ移動) */
             from {
                 transform: translateX(0);
             }
@@ -99,11 +92,11 @@
                 transform: translateX(-100%);
             }
         }
-        .flicker {
+        .flicker { /* フリッカー */
             animation: none;
         }
 
-        @keyframes flicker {
+        @keyframes flicker { /* フリッカー動作スタイル(点滅) */
             0%, 100% { opacity: 1; }
             50% { opacity: 0; }
         }
@@ -113,6 +106,7 @@
     <video id="video" controls autoplay></video>
 
     <div id="volumeBox" class="commonBox" style="display: none;">
+        <button id="transpose" title="縦横画面切り替え">▭</button>
         <button id="comment" title="コメントビューアの表示/非表示">💬</button>
         <button id="pojition" title="コメントビューアの表示位置を変える">⬇</button>
         <button id="screenshot" title="スクリーンショットを獲る">📷</button>
@@ -123,9 +117,12 @@
         <div id="ticker-text"></div>
     </div>
     <div id="recBox" class="commonBox" style="display: none;">
-        <button id="transpose" title="縦横画面切り替え">▭</button>
+        <button id="reconnect" title="再接続">🔄</button>
+        <button id="profile" title="プロフィールをみる">🔍</button>
         <button id="chatWindow" title="公式チャットビューアを別窓で開く">🗗</button>
         <button id="recording" title="録画をする/停止する">🔘停止中</button>
+        <button id="rectime"></button>
+        <div></div>
     </div>
 
     <div id="settingBox" class="commonBox">
